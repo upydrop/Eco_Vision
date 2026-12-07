@@ -5,9 +5,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// Адрес и ключ review-API берутся из local.properties (он не попадает в git):
+// review-API adrese un atslēga tiek ņemtas no local.properties (tas nenonāk git):
 //   review.apiUrl=https://waste-review-api.<subdomain>.workers.dev
-//   review.appKey=<тот же APP_KEY, что в wrangler secret>
+//   review.appKey=<tas pats APP_KEY, kas wrangler secret>
 val localProps = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }

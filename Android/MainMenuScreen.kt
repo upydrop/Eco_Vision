@@ -54,7 +54,7 @@ fun MainMenuScreen(
         drawCircle(palette.blobB, size.width * 0.4f, Offset(size.width * 0.85f, size.height * 0.8f))
     }) {
         Box(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 22.dp, top = 14.dp)) {
-            DockIcon(Icons.Rounded.Info, palette, onAbout, "About")
+            DockIcon(Icons.Rounded.Info, palette, onAbout, "Par lietotni")
         }
         Column(
             Modifier.align(Alignment.Center).offset(y = (-70).dp)
@@ -64,7 +64,7 @@ fun MainMenuScreen(
             PuffyText("Eco", 76.sp, palette)
             PuffyText("Vision", 76.sp, palette)
             Spacer(Modifier.height(20.dp))
-            Text("SORT SMARTER", color = palette.text.copy(alpha = 0.75f), fontSize = 13.sp,
+            Text("ŠĶIRO GUDRĀK", color = palette.text.copy(alpha = 0.75f), fontSize = 13.sp,
                 fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
         }
         Surface(
@@ -76,13 +76,13 @@ fun MainMenuScreen(
         ) {
             Row(Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                DockIcon(Icons.Rounded.LocationOn, palette, onMap, "Recycling map")
+                DockIcon(Icons.Rounded.LocationOn, palette, onMap, "Šķirošanas karte")
                 Box(Modifier.size(78.dp).shadow(8.dp, CircleShape)
                     .background(palette.accent, CircleShape).clickable(onClick = onCamera),
                     contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.PhotoCamera, contentDescription = "Camera", tint = Color.White, modifier = Modifier.size(38.dp))
+                    Icon(Icons.Rounded.PhotoCamera, contentDescription = "Kamera", tint = Color.White, modifier = Modifier.size(38.dp))
                 }
-                DockIcon(Icons.Rounded.Settings, palette, onSettings, "Settings")
+                DockIcon(Icons.Rounded.Settings, palette, onSettings, "Iestatījumi")
             }
         }
     }

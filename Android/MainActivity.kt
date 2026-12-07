@@ -91,19 +91,19 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Русские названия классов модели (labels.json). */
+/** Modeļa klašu nosaukumi latviski (labels.json). */
 private val LABEL_TITLES = mapOf(
-    "glass" to "Glass",
-    "metal" to "Metal",
-    "paper" to "Paper",
-    "plastic" to "Plastic",
-    "trash" to "Other waste"
+    "glass" to "Stikls",
+    "metal" to "Metāls",
+    "paper" to "Papīrs",
+    "plastic" to "Plastmasa",
+    "trash" to "Citi atkritumi"
 )
 
 private fun labelTitle(label: String): String =
     LABEL_TITLES[label] ?: label.replaceFirstChar { it.titlecase(Locale.getDefault()) }
 
-/** Снимок настроек камеры на время жизни экрана. */
+/** Kameras iestatījumu momentuzņēmums uz ekrāna dzīves laiku. */
 private data class CameraSettings(
     val low: Float,
     val high: Float,
@@ -139,8 +139,8 @@ fun WasteCameraScreen(
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasPermission = it }
     val previewView = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
     val executor = remember { Executors.newSingleThreadExecutor() }
-    // Модель грузится на потоке камеры при первом кадре, а не на UI-потоке при открытии экрана.
-    // Доступ к ней только с этого executor'а, поэтому синхронизация не нужна.
+    // Modelis tiek ielādēts kameras pavedienā pie pirmā kadra, nevis UI pavedienā, atverot ekrānu.
+    // Piekļuve tam ir tikai no šī executor, tāpēc sinhronizācija nav vajadzīga.
     val classifier = remember { lazy(LazyThreadSafetyMode.NONE) { WasteClassifier(context.applicationContext) } }
     val cameraActive = remember { AtomicBoolean(true) }
     // 0 = live, 1 = capture next frame, 2 = frozen frame
@@ -153,13 +153,13 @@ fun WasteCameraScreen(
     var candidate by remember { mutableStateOf<String?>(null) }
     var candidateCount by remember { mutableIntStateOf(0) }
     var accepted by remember { mutableStateOf<Prediction?>(null) }
-    // Настройки нельзя поменять, не уйдя с экрана камеры (он при этом пересоздаётся),
-    // поэтому читаем SharedPreferences один раз, а не на каждую перерисовку (~каждый кадр).
+    // Iestatījumus nevar mainīt, neaizejot no kameras ekrāna (tas tad tiek izveidots no jauna),
+    // tāpēc SharedPreferences nolasām vienreiz, nevis pie katras pārzīmēšanas (~katrā kadrā).
     val settings = remember { CameraSettings.from(prefs) }
     val low = settings.low
     val high = settings.high
 
-    // ── Отправка кадров на проверку (только с согласия пользователя) ──
+    // ── Kadru sūtīšana pārbaudei (tikai ar lietotāja piekrišanu) ──
     val scope = rememberCoroutineScope()
     var shareFrames by remember { mutableStateOf(prefs.shareFrames) }
     var showConsent by remember { mutableStateOf(!prefs.shareConsentAsked) }
@@ -168,18 +168,18 @@ fun WasteCameraScreen(
     var capturedPrediction by remember { mutableStateOf<Prediction?>(null) }
     var submission by remember { mutableStateOf<Deferred<Long?>?>(null) }
     var feedbackStatus by remember { mutableStateOf<String?>(null) }
-    // Номер текущего зафиксированного кадра: ответы по старому кадру не должны менять экран нового.
+    // Pašreizējā fiksētā kadra numurs: atbildes par veco kadru nedrīkst mainīt jaunā kadra ekrānu.
     var captureGen by remember { mutableIntStateOf(0) }
 
     fun startUpload(frame: Bitmap, result: Prediction) {
         val gen = captureGen
         val job = scope.async { FeedbackUploader.submit(context, frame, result, prefs.deviceId) }
         submission = job
-        feedbackStatus = "Sending frame for review…"
+        feedbackStatus = "Sūtām kadru pārbaudei…"
         scope.launch {
             val id = job.await()
             if (gen == captureGen) feedbackStatus =
-                if (id != null) "Frame sent for review" else "Could not send the frame"
+                if (id != null) "Kadrs nosūtīts pārbaudei" else "Neizdevās nosūtīt kadru"
         }
     }
 
@@ -188,7 +188,7 @@ fun WasteCameraScreen(
         val result = capturedPrediction ?: return
         val gen = captureGen
         val job = submission
-        feedbackStatus = "Sending your correction…"
+        feedbackStatus = "Sūtām tavu labojumu…"
         scope.launch {
             val existingId = job?.await()
             val ok = if (existingId != null) FeedbackUploader.dispute(existingId, prefs.deviceId, userLabel)
@@ -198,7 +198,7 @@ fun WasteCameraScreen(
                 id != null
             }
             if (gen == captureGen) feedbackStatus =
-                if (ok) "Thanks! Your correction was sent for review" else "Could not send. Check your connection"
+                if (ok) "Paldies! Tavs labojums nosūtīts pārbaudei" else "Neizdevās nosūtīt. Pārbaudi savienojumu"
         }
     }
 
@@ -263,22 +263,22 @@ fun WasteCameraScreen(
         .padding(horizontal = 16.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             IconButton(onClick = onBack, modifier = Modifier.background(p.panel, RoundedCornerShape(50))) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = p.text)
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Atpakaļ", tint = p.text)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("EcoVision", color = p.text, fontSize = 25.sp, fontWeight = FontWeight.Black)
-                Text("SMART SCANNER", color = p.accent, fontSize = 10.sp, letterSpacing = 2.sp)
+                Text("GUDRAIS SKENERIS", color = p.accent, fontSize = 10.sp, letterSpacing = 2.sp)
             }
             IconButton(onClick = onSettings, modifier = Modifier.background(p.panel, RoundedCornerShape(50))) {
-                Icon(Icons.Rounded.Settings, "Settings", tint = p.text)
+                Icon(Icons.Rounded.Settings, "Iestatījumi", tint = p.text)
             }
         }
         Spacer(Modifier.height(16.dp))
         if (!hasPermission) {
             Spacer(Modifier.weight(1f))
-            Text("Camera access is required for recognition", color = p.text)
+            Text("Atpazīšanai nepieciešama piekļuve kamerai", color = p.text)
             Spacer(Modifier.height(12.dp))
-            Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) { Text("Allow camera") }
+            Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) { Text("Atļaut kameru") }
             Spacer(Modifier.weight(1f))
         } else {
             Box(modifier = Modifier.fillMaxWidth().weight(1f)
@@ -287,7 +287,7 @@ fun WasteCameraScreen(
                 frozenBitmap?.let { frame ->
                     Image(
                         bitmap = frame.asImageBitmap(),
-                        contentDescription = "Captured frame",
+                        contentDescription = "Fiksētais kadrs",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
@@ -324,22 +324,22 @@ fun WasteCameraScreen(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(when {
-                    frozenBitmap != null -> "Resume scanning"
-                    freezePending -> "Capturing frame…"
-                    else -> "Capture frame"
+                    frozenBitmap != null -> "Turpināt skenēšanu"
+                    freezePending -> "Fiksējam kadru…"
+                    else -> "Fiksēt kadru"
                 })
             }
             Spacer(Modifier.height(12.dp))
             Column(Modifier.fillMaxWidth().background(p.panel, RoundedCornerShape(24.dp)).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("DETECTED", color = p.muted, fontSize = 11.sp, letterSpacing = 2.sp)
-                // Фиксированная высота строки: панель не прыгает при смене «думает…» ↔ результат.
+                Text("ATPAZĪTS", color = p.muted, fontSize = 11.sp, letterSpacing = 2.sp)
+                // Fiksēts rindas augstums: panelis nelēkā, mainoties «domā…» ↔ rezultāts.
                 Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
                     val error = errorMessage
-                    // Ошибка показывается в строке результата, чтобы высота панели не менялась.
+                    // Kļūda tiek rādīta rezultāta rindā, lai paneļa augstums nemainītos.
                     if (error != null) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 14.sp,
                         maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    else Text(if (thinking) "Model is thinking…" else labelTitle(displayed!!.label),
+                    else Text(if (thinking) "Modelis vēl domā…" else labelTitle(displayed!!.label),
                         color = animatedColor, fontWeight = FontWeight.Bold,
                         fontSize = if (thinking) 20.sp else 26.sp, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -347,23 +347,23 @@ fun WasteCameraScreen(
                 }
                 LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(8.dp)
                     .clip(RoundedCornerShape(50)), color = animatedColor, trackColor = p.soft)
-                // Строки разработчика видны всегда, когда включены (с «—» до первого результата).
+                // Izstrādātāja rindas redzamas vienmēr, kad ieslēgtas (ar «—» līdz pirmajam rezultātam).
                 if (settings.showPercent)
-                    Text("Model confidence: " + (displayed?.let { String.format(Locale.US, "%.1f%%", confidence * 100) } ?: "—"),
+                    Text("Modeļa pārliecība: " + (displayed?.let { String.format(Locale.US, "%.1f%%", confidence * 100) } ?: "—"),
                         color = p.muted, fontSize = 13.sp)
                 if (settings.showRaw)
-                    Text("Raw score: " + (displayed?.let { String.format(Locale.US, "%.6f", confidence) } ?: "—"),
+                    Text("Neapstrādātā vērtība: " + (displayed?.let { String.format(Locale.US, "%.6f", confidence) } ?: "—"),
                         color = p.muted, fontSize = 12.sp)
             }
             if (frozenBitmap != null && capturedPrediction != null) {
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(feedbackStatus ?: "", color = p.muted, fontSize = 12.sp, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { showDispute = true }) { Text("Wrong result?") }
+                    TextButton(onClick = { showDispute = true }) { Text("Nepareizs rezultāts?") }
                 }
             } else Spacer(Modifier.height(10.dp))
-            Text(if (shareFrames) "On-device analysis · Captured frames are shared for review"
-                else "On-device analysis · Frame kept in memory only", color = p.muted, fontSize = 11.sp)
+            Text(if (shareFrames) "Analīze ierīcē · Fiksētie kadri tiek nosūtīti pārbaudei"
+                else "Analīze ierīcē · Kadrs tikai atmiņā", color = p.muted, fontSize = 11.sp)
         }
     }
 
@@ -377,7 +377,7 @@ fun WasteCameraScreen(
         onDeny = {
             prefs.shareFrames = false; prefs.shareConsentAsked = true
             shareFrames = false; showConsent = false
-            if (pendingDisputeLabel != null) feedbackStatus = "Not sent: frame sharing is off"
+            if (pendingDisputeLabel != null) feedbackStatus = "Nav nosūtīts: kadru kopīgošana ir izslēgta"
             pendingDisputeLabel = null
         }
     )
@@ -385,10 +385,10 @@ fun WasteCameraScreen(
     if (showDispute) capturedPrediction?.let { result ->
         AlertDialog(
             onDismissRequest = { showDispute = false },
-            title = { Text("What is it actually?") },
+            title = { Text("Kas tas ir patiesībā?") },
             text = {
                 Column {
-                    Text("Model said: ${labelTitle(result.label)}. Choose the correct category:",
+                    Text("Modelis atpazina: ${labelTitle(result.label)}. Izvēlies pareizo kategoriju:",
                         color = p.muted, fontSize = 13.sp)
                     Spacer(Modifier.height(8.dp))
                     LABEL_TITLES.keys.filter { it != result.label }.forEach { label ->
@@ -401,17 +401,17 @@ fun WasteCameraScreen(
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { showDispute = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDispute = false }) { Text("Atcelt") } }
         )
     }
 }
 
-/** Согласие на отправку кадров. Тексты интерфейса — только на английском. */
+/** Piekrišana kadru sūtīšanai. Saskarnes teksti — latviski. */
 @Composable
 fun ShareConsentDialog(onAllow: () -> Unit, onDeny: () -> Unit) {
     AlertDialog(
-        onDismissRequest = {}, // явный выбор обязателен
-        title = { Text("Help improve EcoVision") },
+        onDismissRequest = {}, // skaidra izvēle ir obligāta
+        title = { Text("Palīdzi uzlabot EcoVision") },
         text = {
             Text("When you capture a frame, it can be sent to the EcoVision team together with the model's " +
                 "answer and any correction you make. We check whether recognition was right and use the " +
@@ -419,12 +419,12 @@ fun ShareConsentDialog(onAllow: () -> Unit, onDeny: () -> Unit) {
                 "to your name. Please avoid capturing people or personal information. You can turn this off " +
                 "and delete your shared frames at any time in Settings.")
         },
-        confirmButton = { TextButton(onClick = onAllow) { Text("Allow") } },
-        dismissButton = { TextButton(onClick = onDeny) { Text("No thanks") } }
+        confirmButton = { TextButton(onClick = onAllow) { Text("Atļaut") } },
+        dismissButton = { TextButton(onClick = onDeny) { Text("Nē, paldies") } }
     )
 }
 
-/** ~8 кадров/с для живого распознавания. */
+/** ~8 kadri/s tiešraides atpazīšanai. */
 private const val MIN_INFERENCE_INTERVAL_MS = 125L
 
 private fun startCamera(
@@ -456,19 +456,19 @@ private fun startCamera(
                 .setBackpressureStrategy(
                     ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST
                 )
-                // CameraX сам конвертирует YUV→RGBA нативно, toBitmap() становится простым копированием.
+                // CameraX pats konvertē YUV→RGBA natīvi, toBitmap() kļūst par vienkāršu kopēšanu.
                 .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
                 .build()
 
-            // Обращение только с потока executor'а — синхронизация не нужна.
+            // Piekļuve tikai no executor pavediena — sinhronizācija nav vajadzīga.
             var lastInferenceAt = 0L
             analysis.setAnalyzer(executor) { imageProxy ->
                 if (!cameraActive.get() || captureState.get() == 2) {
                     imageProxy.close()
                     return@setAnalyzer
                 }
-                // Живое распознавание не чаще ~8 раз в секунду: меньше нагрев и расход батареи.
-                // Запрос на фиксацию кадра (state 1) обрабатывается сразу, без ожидания.
+                // Tiešraides atpazīšana ne biežāk kā ~8 reizes sekundē: mazāka sasilšana un akumulatora patēriņš.
+                // Kadra fiksēšanas pieprasījums (state 1) tiek apstrādāts uzreiz, bez gaidīšanas.
                 val now = android.os.SystemClock.elapsedRealtime()
                 if (captureState.get() == 0 && now - lastInferenceAt < MIN_INFERENCE_INTERVAL_MS) {
                     imageProxy.close()
@@ -482,8 +482,8 @@ private fun startCamera(
                     val rotation = imageProxy.imageInfo.rotationDegrees
 
                     val isCapturing = captureState.get() == 1
-                    // Полноразмерный повёрнутый кадр нужен только для фиксации — для модели
-                    // поворачивается уже уменьшенная до 224×224 картинка (внутри classify).
+                    // Pilna izmēra pagriezts kadrs vajadzīgs tikai fiksēšanai — modelim
+                    // tiek pagriezts jau līdz 224×224 samazināts attēls (classify iekšienē).
                     val frozenFrame = if (isCapturing) rotateCopy(bitmap, rotation) else null
                     val result = try {
                         classifier.value.classify(bitmap, rotation)
@@ -507,7 +507,7 @@ private fun startCamera(
                     captureState.compareAndSet(1, 0)
                     previewView.post {
                         if (cameraActive.get()) onError(
-                            e.message ?: "Could not process the frame"
+                            e.message ?: "Neizdevās apstrādāt kadru"
                         )
                     }
                 } finally {
@@ -528,13 +528,13 @@ private fun startCamera(
             )
         } catch (e: Exception) {
             if (cameraActive.get()) onError(
-                e.message ?: "Could not start the camera"
+                e.message ?: "Neizdevās palaist kameru"
             )
         }
     }, ContextCompat.getMainExecutor(context))
 }
 
-/** Независимая (не переиспользуемая) копия кадра с учётом поворота — для зафиксированного снимка. */
+/** Neatkarīga (atkārtoti neizmantojama) kadra kopija ar pagriezienu — fiksētajam attēlam. */
 private fun rotateCopy(source: Bitmap, rotation: Int): Bitmap =
     if (rotation == 0) source.copy(Bitmap.Config.ARGB_8888, false)
     else Bitmap.createBitmap(

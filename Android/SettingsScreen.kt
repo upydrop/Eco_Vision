@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun EcoPageHeader(title: String, p: EcoPalette, onBack: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = p.text) }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Atpakaļ", tint = p.text) }
         Spacer(Modifier.width(8.dp))
         Text(title, fontSize = 25.sp, fontWeight = FontWeight.Bold, color = p.text)
     }
@@ -67,30 +67,30 @@ fun SettingsScreen(
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding()
         .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        EcoPageHeader("Settings", p, onBack)
-        EcoSection("Appearance", p) {
-            Text("Theme", color = p.text, fontWeight = FontWeight.SemiBold)
-            listOf("system" to "System default", "light" to "Light", "dark" to "Dark").forEach { (value, title) ->
+        EcoPageHeader("Iestatījumi", p, onBack)
+        EcoSection("Izskats", p) {
+            Text("Tēma", color = p.text, fontWeight = FontWeight.SemiBold)
+            listOf("system" to "Kā sistēmā", "light" to "Gaišā", "dark" to "Tumšā").forEach { (value, title) ->
                 Row(Modifier.fillMaxWidth().clickable { onThemeChange(value) }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = theme == value, onClick = { onThemeChange(value) })
                     Text(title, color = p.text)
                 }
             }
             HorizontalDivider(color = p.soft)
-            EcoSwitchRow("Smooth animations", "Interface and result animations", animations, p) {
+            EcoSwitchRow("Plūdenas animācijas", "Saskarnes un rezultātu animācijas", animations, p) {
                 animations = it; prefs.animations = it
             }
         }
-        EcoSection("Camera & scanning", p) {
-            EcoSwitchRow("Stable result", "Reduces jumping between categories", stabilize, p) {
+        EcoSection("Kamera un skenēšana", p) {
+            EcoSwitchRow("Stabils rezultāts", "Samazina lēcienus starp kategorijām", stabilize, p) {
                 stabilize = it; prefs.stabilize = it
             }
-            Text(if (shareFrames) "Predictions run on the device. Captured frames are shared for review."
-                else "Predictions run entirely on the device. Frames are not saved.", color = p.muted, fontSize = 12.sp)
+            Text(if (shareFrames) "Prognoze notiek ierīcē. Fiksētie kadri tiek nosūtīti pārbaudei."
+                else "Prognoze notiek pilnībā ierīcē. Kadri netiek saglabāti.", color = p.muted, fontSize = 12.sp)
         }
-        EcoSection("Help improve EcoVision", p) {
-            EcoSwitchRow("Share captured frames",
-                "Send captured frames and your corrections to the team to check and improve the model",
+        EcoSection("Palīdzi uzlabot EcoVision", p) {
+            EcoSwitchRow("Kopīgot fiksētos kadrus",
+                "Sūtīt fiksētos kadrus un tavus labojumus komandai, lai pārbaudītu un uzlabotu modeli",
                 shareFrames, p) {
                 if (it) showConsent = true
                 else { shareFrames = false; prefs.shareFrames = false; prefs.shareConsentAsked = true }
@@ -98,30 +98,30 @@ fun SettingsScreen(
             HorizontalDivider(color = p.soft)
             Row(Modifier.fillMaxWidth().clickable(enabled = !deleting) {
                 deleting = true
-                deleteStatus = "Deleting…"
+                deleteStatus = "Dzēšam…"
                 scope.launch {
                     val n = FeedbackUploader.deleteAll(prefs.deviceId)
                     deleteStatus = when (n) {
-                        null -> "Could not delete. Check your connection and try again"
-                        0 -> "No shared frames found"
-                        else -> "Deleted $n shared frame(s)"
+                        null -> "Neizdevās izdzēst. Pārbaudi savienojumu un mēģini vēlreiz"
+                        0 -> "Kopīgoti kadri nav atrasti"
+                        else -> "Izdzēsti kopīgotie kadri: $n"
                     }
                     deleting = false
                 }
             }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Delete my shared frames", color = p.text, fontWeight = FontWeight.SemiBold)
-                    Text(deleteStatus ?: "Removes every frame sent from this device", color = p.muted, fontSize = 12.sp)
+                    Text("Dzēst manus kopīgotos kadrus", color = p.text, fontWeight = FontWeight.SemiBold)
+                    Text(deleteStatus ?: "Izdzēš visus no šīs ierīces nosūtītos kadrus", color = p.muted, fontSize = 12.sp)
                 }
                 Icon(Icons.Rounded.ChevronRight, null, tint = p.text)
             }
         }
         if (unlocked) {
-            EcoSection("Advanced", p) {
+            EcoSection("Papildus", p) {
                 Row(Modifier.fillMaxWidth().clickable(onClick = onDeveloper).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("For developers", color = p.text, fontWeight = FontWeight.SemiBold)
-                        Text("Percentages and prediction debugging", color = p.muted, fontSize = 12.sp)
+                        Text("Izstrādātājiem", color = p.text, fontWeight = FontWeight.SemiBold)
+                        Text("Procenti un prognožu atkļūdošana", color = p.muted, fontSize = 12.sp)
                     }
                     Icon(Icons.Rounded.ChevronRight, null, tint = p.text)
                 }
@@ -144,31 +144,31 @@ fun DeveloperScreen(p: EcoPalette, prefs: EcoPreferences, onBack: () -> Unit) {
     var low by remember { mutableFloatStateOf(prefs.lowThreshold) }
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding()
         .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-        EcoPageHeader("Developer mode", p, onBack)
-        EcoSection("Display", p) {
-            EcoSwitchRow("Show percentages", "Exact model confidence score", showPercent, p) {
+        EcoPageHeader("Izstrādātāja režīms", p, onBack)
+        EcoSection("Attēlošana", p) {
+            EcoSwitchRow("Rādīt procentus", "Precīzs modeļa pārliecības novērtējums", showPercent, p) {
                 showPercent = it; prefs.showPercent = it
             }
             HorizontalDivider(color = p.soft)
-            EcoSwitchRow("Raw predictions", "Raw value of the top prediction", showRaw, p) {
+            EcoSwitchRow("Neapstrādātās prognozes", "Labākās prognozes sākotnējā vērtība", showRaw, p) {
                 showRaw = it; prefs.showRaw = it
             }
         }
-        EcoSection("Color thresholds", p) {
-            EcoSwitchRow("Custom thresholds", "Change status boundaries", custom, p) {
+        EcoSection("Krāsu sliekšņi", p) {
+            EcoSwitchRow("Savi sliekšņi", "Mainīt statusu robežas", custom, p) {
                 custom = it; prefs.customThresholds = it
             }
             if (custom) {
-                Text("Green: from ${(high * 100).toInt()}%", color = p.text)
-                // В SharedPreferences пишем, когда палец отпущен, а не на каждый шаг ползунка.
+                Text("Zaļš: no ${(high * 100).toInt()}%", color = p.text)
+                // SharedPreferences rakstām, kad pirksts atlaists, nevis pie katra slīdņa soļa.
                 Slider(value = high, onValueChange = { high = it.coerceAtLeast(low + 0.05f) },
                     onValueChangeFinished = { prefs.highThreshold = high }, valueRange = 0.55f..1.0f)
-                Text("Yellow: from ${(low * 100).toInt()}%", color = p.text)
+                Text("Dzeltens: no ${(low * 100).toInt()}%", color = p.text)
                 Slider(value = low, onValueChange = { low = it.coerceAtMost(high - 0.05f) },
                     onValueChangeFinished = { prefs.lowThreshold = low }, valueRange = 0.05f..0.90f)
-            } else Text("Default: green from 80%, yellow from 50%.", color = p.muted, fontSize = 13.sp)
+            } else Text("Standarts: zaļš no 80%, dzeltens no 50%.", color = p.muted, fontSize = 13.sp)
         }
-        Text("The confidence score is the model's output, not a guarantee of correct classification.", color = p.muted, fontSize = 12.sp)
+        Text("Pārliecības skaitlis ir modeļa izvade, nevis pareizas klasifikācijas garantija.", color = p.muted, fontSize = 12.sp)
     }
 }
 
@@ -177,23 +177,23 @@ fun AboutScreen(p: EcoPalette, prefs: EcoPreferences, onBack: () -> Unit, onUnlo
     var taps by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        EcoPageHeader("About", p, onBack)
+        EcoPageHeader("Par lietotni", p, onBack)
         Column(Modifier.fillMaxWidth().background(p.panel, RoundedCornerShape(28.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("EcoVision", color = p.accent, fontSize = 35.sp, fontWeight = FontWeight.Black)
-            Text("SORT SMARTER", color = p.muted, letterSpacing = 3.sp)
-            Text("Material recognition with a neural network, right on your device.", color = p.text)
-            Text(if (prefs.shareFrames) "Captured frames are shared with the team for review (you can turn this off in Settings)."
-                else "The camera analyzes frames without saving photos.", color = p.muted, fontSize = 13.sp)
-            Text("Created by 'MusorDrop':\nLead engineers: Valery Semyannikov, Alexander Babarik\nCollaborator: ChatGPT", color = p.muted, fontSize = 13.sp)
-            Text("Version 1.2.1", color = p.text, modifier = Modifier.clickable {
+            Text("ŠĶIRO GUDRĀK", color = p.muted, letterSpacing = 3.sp)
+            Text("Materiālu atpazīšana ar neironu tīklu tieši tavā ierīcē.", color = p.text)
+            Text(if (prefs.shareFrames) "Fiksētie kadri tiek nosūtīti komandai pārbaudei (to var izslēgt iestatījumos)."
+                else "Kamera analizē kadrus, nesaglabājot fotogrāfijas.", color = p.muted, fontSize = 13.sp)
+            Text("'MusorDrop' veidotāji:\nVadošie inženieri: Valērijs Semjaņņikovs, Aleksandrs Babariks\nLīdzstrādnieks: ChatGPT", color = p.muted, fontSize = 13.sp)
+            Text("Versija 1.2.1", color = p.text, modifier = Modifier.clickable {
                 if (!prefs.developerUnlocked) {
                     taps++
                     if (taps >= 7) { prefs.developerUnlocked = true; onUnlock() }
                 }
             }.padding(12.dp))
-            if (prefs.developerUnlocked) Text("Developer mode is unlocked in Settings", color = p.accent, fontSize = 12.sp)
-            else if (taps >= 3) Text("Taps until developer mode: ${7 - taps}", color = p.muted, fontSize = 12.sp)
+            if (prefs.developerUnlocked) Text("Izstrādātāja režīms atvērts iestatījumos", color = p.accent, fontSize = 12.sp)
+            else if (taps >= 3) Text("Līdz izstrādātāja režīmam: ${7 - taps}", color = p.muted, fontSize = 12.sp)
         }
     }
 }

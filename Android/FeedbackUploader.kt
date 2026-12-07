@@ -17,12 +17,12 @@ import java.util.UUID
  * Used only when the user has opted in (EcoPreferences.shareFrames).
  */
 object FeedbackUploader {
-    // Берутся из local.properties (review.apiUrl / review.appKey), см. build.gradle.kts.
-    // Ключ из APK можно достать — это защита от случайного мусора, а не настоящая авторизация.
+    // Tiek ņemti no local.properties (review.apiUrl / review.appKey), sk. build.gradle.kts.
+    // Atslēgu var izvilkt no APK — tā ir aizsardzība pret nejaušiem mēstuļiem, nevis īsta autorizācija.
     private val BASE_URL = BuildConfig.REVIEW_API_URL.trimEnd('/')
     private val APP_KEY = BuildConfig.REVIEW_APP_KEY
 
-    /** false, если адрес не прописан в local.properties — тогда ничего не отправляем. */
+    /** false, ja adrese nav norādīta local.properties — tad neko nesūtām. */
     val isConfigured: Boolean get() = BASE_URL.isNotEmpty() && APP_KEY.isNotEmpty()
 
     private const val TAG = "FeedbackUploader"
@@ -30,7 +30,7 @@ object FeedbackUploader {
     private const val JPEG_QUALITY = 85
     private const val TIMEOUT_MS = 15_000
 
-    /** @return id записи на сервере или null при ошибке. */
+    /** @return ieraksta id serverī vai null kļūdas gadījumā. */
     suspend fun submit(
         context: Context,
         frame: Bitmap,
@@ -68,7 +68,7 @@ object FeedbackUploader {
         }.onFailure { Log.w(TAG, "submit failed", it) }.getOrNull()
     }
 
-    /** Пользователь не согласен с моделью и выбрал другой класс. */
+    /** Lietotājs nepiekrīt modelim un izvēlējās citu klasi. */
     suspend fun dispute(id: Long, deviceId: String, userLabel: String): Boolean = withContext(Dispatchers.IO) {
         runCatching {
             val body = JSONObject().put("device_id", deviceId).put("user_label", userLabel)
@@ -78,7 +78,7 @@ object FeedbackUploader {
         }.onFailure { Log.w(TAG, "dispute failed", it) }.getOrDefault(false)
     }
 
-    /** Удаляет все кадры этого устройства на сервере. @return сколько удалено или null при ошибке. */
+    /** Izdzēš visus šīs ierīces kadrus serverī. @return cik izdzēsts vai null kļūdas gadījumā. */
     suspend fun deleteAll(deviceId: String): Int? = withContext(Dispatchers.IO) {
         runCatching {
             val (code, text) = postJson("/v1/delete", JSONObject().put("device_id", deviceId))
@@ -112,7 +112,7 @@ object FeedbackUploader {
         conn.disconnect()
     }
 
-    /** Уменьшает кадр до 1024 px по длинной стороне: модели всё равно нужно 224×224. */
+    /** Samazina kadru līdz 1024 px pa garāko malu: modelim tik un tā vajag 224×224. */
     private fun encodeJpeg(frame: Bitmap): ByteArray {
         val scale = MAX_SIDE.toFloat() / maxOf(frame.width, frame.height)
         val scaled = if (scale < 1f)

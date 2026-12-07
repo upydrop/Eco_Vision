@@ -65,18 +65,18 @@ private const val LAYER_CLUSTER_COUNT = "recycling-cluster-count"
 private const val LAYER_SINGLE = "recycling-single"
 private const val LAYER_SELECTED = "recycling-selected"
 private const val MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty"
-// Стиль OpenFreeMap отдаёт только шрифты Noto Sans; без явного шрифта подписи кластеров не рисуются.
+// OpenFreeMap stils piedāvā tikai Noto Sans fontus; bez skaidri norādīta fonta klasteru uzraksti netiek zīmēti.
 private val MAP_FONT = arrayOf("Noto Sans Bold")
 
-private const val COLOR_POINT = "#2E9E5B"   // контейнеры
-private const val COLOR_DEPOSIT = "#2F7FD8" // тараматы / приём тары
-private const val COLOR_SITE = "#E08A1E"    // площадки (в т.ч. «другое»)
+private const val COLOR_POINT = "#2E9E5B"   // konteineri
+private const val COLOR_DEPOSIT = "#2F7FD8" // taromāti / taras pieņemšana
+private const val COLOR_SITE = "#E08A1E"    // laukumi (t.sk. «cits»)
 
-/** Вид пункта: обычные контейнеры, приём депозитной тары или площадка сортированных отходов. */
+/** Punkta veids: parasti konteineri, depozīta taras pieņemšana vai šķiroto atkritumu laukums. */
 private enum class PointKind(val key: String, val title: String) {
-    Containers("point", "Sorting containers"),
-    Deposit("deposit", "Deposit return point"),
-    Site("site", "Sorted waste site")
+    Containers("point", "Šķirošanas konteineri"),
+    Deposit("deposit", "Depozīta taras pieņemšana"),
+    Site("site", "Šķiroto atkritumu laukums")
 }
 
 private data class RecyclingPoint(
@@ -86,53 +86,53 @@ private data class RecyclingPoint(
     val lon: Double,
     val address: String,
     val operator: String,
-    /** Только категории, которые распознаёт модель: paper, plastic, glass, metal. */
+    /** Tikai kategorijas, ko atpazīst modelis: paper, plastic, glass, metal. */
     val materials: Set<String>,
-    /** Прочие принимаемые отходы (переведены на русский). */
+    /** Citi pieņemtie atkritumi (tulkoti latviski). */
     val extras: List<String>,
     val store: String?,
     val note: String?,
     val hours: List<Pair<String, String>>
 )
 
-/** Фильтры = классы модели (labels.json: glass, metal, paper, plastic, trash) + тарамат. */
+/** Filtri = modeļa klases (labels.json: glass, metal, paper, plastic, trash) + taromāts. */
 private val filters = listOf(
-    "all" to "All",
-    "paper" to "Paper",
-    "plastic" to "Plastic",
-    "glass" to "Glass",
-    "metal" to "Metal",
-    "trash" to "Other",
-    "deposit" to "Deposit"
+    "all" to "Visi",
+    "paper" to "Papīrs",
+    "plastic" to "Plastmasa",
+    "glass" to "Stikls",
+    "metal" to "Metāls",
+    "trash" to "Cits",
+    "deposit" to "Taromāts"
 )
 
 private val MAIN_MATERIALS = linkedMapOf(
-    "paper" to "Paper", "plastic" to "Plastic", "glass" to "Glass", "metal" to "Metal"
+    "paper" to "Papīrs", "plastic" to "Plastmasa", "glass" to "Stikls", "metal" to "Metāls"
 )
 
 private val EXTRA_MATERIALS = linkedMapOf(
-    "bulky" to "bulky waste", "electronics" to "electronics", "batteries" to "batteries",
-    "lamps" to "lamps", "hazardous" to "hazardous waste", "paint" to "paint", "tires" to "tires",
-    "oil" to "oil", "construction" to "construction waste", "wood" to "wood",
-    "textiles" to "textiles", "bio" to "bio waste", "cooking_oil" to "cooking oil",
-    "asbestos" to "asbestos"
+    "bulky" to "lielgabarīta", "electronics" to "elektronika", "batteries" to "baterijas",
+    "lamps" to "spuldzes", "hazardous" to "bīstamie", "paint" to "krāsas", "tires" to "riepas",
+    "oil" to "eļļas", "construction" to "būvniecības", "wood" to "koksne",
+    "textiles" to "tekstils", "bio" to "bioatkritumi", "cooking_oil" to "cepamā eļļa",
+    "asbestos" to "azbests"
 )
 
 private fun RecyclingPoint.matches(filter: String): Boolean = when (filter) {
     "all" -> true
     "deposit" -> kind == PointKind.Deposit
-    // trash = всё, что не бумага/пластик/стекло/металл: площадки и контейнеры для прочих отходов.
+    // trash = viss, kas nav papīrs/plastmasa/stikls/metāls: laukumi un konteineri citiem atkritumiem.
     "trash" -> kind == PointKind.Site || (kind == PointKind.Containers && extras.isNotEmpty())
-    // Депозитная тара НЕ считается пластиком/стеклом/металлом автоматически.
+    // Depozīta tara NETIEK automātiski uzskatīta par plastmasu/stiklu/metālu.
     else -> filter in materials
 }
 
 /**
- * Читает очищенный recycling_points.json. Формат точки:
+ * Nolasa attīrīto recycling_points.json. Punkta formāts:
  * { id, kind: point|deposit|site, lat, lon, address,
  *   materials?: [paper, plastic, glass, metal, bulky, ...], operator?, store?, note?,
- *   hours?: [["Tue–Sun", "10:00–19:00"], ...] }
- * Переводы, разбор примечаний и сжатие часов уже сделаны в самом файле.
+ *   hours?: [["O–Sv", "10:00–19:00"], ...] }
+ * Tulkojumi, piezīmju parsēšana un darba laika saspiešana jau veikti pašā failā.
  */
 private fun loadPoints(context: Context): List<RecyclingPoint> {
     val root = JSONObject(context.assets.open("recycling_points.json").bufferedReader().use { it.readText() })
@@ -164,7 +164,7 @@ private fun loadPoints(context: Context): List<RecyclingPoint> {
     }
 }
 
-/** Точки читаются из assets один раз за запуск приложения; повторное открытие карты — мгновенное. */
+/** Punkti tiek nolasīti no assets vienreiz lietotnes palaišanas laikā; atkārtota kartes atvēršana ir tūlītēja. */
 private object PointsCache {
     @Volatile var points: List<RecyclingPoint>? = null
 }
@@ -177,7 +177,7 @@ private fun pointsGeoJson(points: List<RecyclingPoint>): FeatureCollection =
         }
     })
 
-/** Источник и слои создаются ОДИН раз при загрузке стиля, дальше меняются только данные. */
+/** Avots un slāņi tiek izveidoti VIENREIZ, ielādējot stilu, tālāk mainās tikai dati. */
 private fun setupLayers(style: Style) {
     if (style.getSource(MAP_SOURCE) != null) return
     style.addSource(
@@ -247,14 +247,14 @@ private fun nearest(points: List<RecyclingPoint>, location: Location): Recycling
 private fun distanceText(point: RecyclingPoint, location: Location?): String? {
     location ?: return null
     val meters = distanceMeters(location, point)
-    return if (meters < 1000f) "${meters.toInt()} m in a straight line"
-    else String.format(Locale.US, "%.1f km in a straight line", meters / 1000f)
+    return if (meters < 1000f) "${meters.toInt()} m taisnā līnijā"
+    else String.format(Locale.US, "%.1f km taisnā līnijā", meters / 1000f)
 }
 
 private fun openRoute(context: Context, point: RecyclingPoint) {
     val uri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lon}&travelmode=walking")
     try { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
-    catch (_: Exception) { android.widget.Toast.makeText(context, "Could not open the route", android.widget.Toast.LENGTH_LONG).show() }
+    catch (_: Exception) { android.widget.Toast.makeText(context, "Neizdevās atvērt maršrutu", android.widget.Toast.LENGTH_LONG).show() }
 }
 
 private fun hasLocationPermission(context: Context): Boolean =
@@ -316,7 +316,7 @@ fun RecyclingMapScreen(p: EcoPalette, onBack: () -> Unit) {
 
     fun onLocation(loc: Location?) {
         userLocation = loc
-        gpsMessage = if (loc == null) "Could not get your location. Check GPS." else null
+        gpsMessage = if (loc == null) "Neizdevās noteikt atrašanās vietu. Pārbaudi GPS." else null
         if (loc != null) map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(loc.latitude, loc.longitude), 13.0))
     }
 
@@ -324,7 +324,7 @@ fun RecyclingMapScreen(p: EcoPalette, onBack: () -> Unit) {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { granted ->
         if (granted.values.any { it }) requestLocation(context, ::onLocation)
-        else gpsMessage = "Location permission denied. You can still use the map manually."
+        else gpsMessage = "Atrašanās vieta nav atļauta. Karti var izmantot manuāli."
     }
     fun locate() {
         if (!hasLocationPermission(context)) {
@@ -338,12 +338,12 @@ fun RecyclingMapScreen(p: EcoPalette, onBack: () -> Unit) {
             points = withContext(Dispatchers.IO) { loadPoints(context.applicationContext) }
                 .also { PointsCache.points = it }
         }
-        catch (e: Exception) { error = "Could not load recycling_points.json: ${e.message}" }
+        catch (e: Exception) { error = "Neizdevās ielādēt recycling_points.json: ${e.message}" }
         finally { loading = false }
     }
     val visiblePoints = remember(points, selectedFilter) { points.filter { it.matches(selectedFilter) } }
 
-    // Единственное место, где точки попадают на карту: срабатывает, когда готовы И стиль, И данные.
+    // Vienīgā vieta, kur punkti nonāk kartē: nostrādā, kad gatavs GAN stils, GAN dati.
     LaunchedEffect(visiblePoints, style) {
         val s = style ?: return@LaunchedEffect
         val collection = withContext(Dispatchers.Default) { pointsGeoJson(visiblePoints) }
@@ -412,12 +412,12 @@ fun RecyclingMapScreen(p: EcoPalette, onBack: () -> Unit) {
             Row(Modifier.fillMaxWidth().background(p.panel).padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Back", tint = p.text)
+                    Icon(Icons.Rounded.Close, contentDescription = "Atpakaļ", tint = p.text)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("Recycling map", color = p.text, style = MaterialTheme.typography.titleMedium)
+                    Text("Šķirošanas karte", color = p.text, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        if (loading) "Loading points…" else "${visiblePoints.size} points · Latvia",
+                        if (loading) "Ielādējam punktus…" else "${visiblePoints.size} punkti · Latvija",
                         color = p.muted, fontSize = 12.sp
                     )
                 }
@@ -426,7 +426,7 @@ fun RecyclingMapScreen(p: EcoPalette, onBack: () -> Unit) {
                     Spacer(Modifier.width(8.dp))
                 }
                 IconButton(onClick = { locate() }) {
-                    Icon(Icons.Rounded.MyLocation, contentDescription = "My location", tint = p.accent)
+                    Icon(Icons.Rounded.MyLocation, contentDescription = "Mana atrašanās vieta", tint = p.accent)
                 }
             }
             Row(Modifier.fillMaxWidth().background(p.panel).horizontalScroll(rememberScrollState())
@@ -457,34 +457,34 @@ fun RecyclingMapScreen(p: EcoPalette, onBack: () -> Unit) {
                         Text(point.store ?: point.kind.title, style = MaterialTheme.typography.titleMedium, color = p.text)
                         if (point.store != null) Text(point.kind.title, color = p.muted, fontSize = 12.sp)
                     }
-                    IconButton(onClick = { selected = null }) { Icon(Icons.Rounded.Close, "Close", tint = p.text) }
+                    IconButton(onClick = { selected = null }) { Icon(Icons.Rounded.Close, "Aizvērt", tint = p.text) }
                 }
                 Text(point.address, color = p.text)
                 distanceText(point, userLocation)?.let { Text(it, color = p.accent, fontWeight = FontWeight.SemiBold) }
 
                 when (point.kind) {
                     PointKind.Deposit -> {
-                        Text("Accepts: bottles and cans with the deposit \"D\" mark — plastic, glass, metal",
+                        Text("Pieņem: pudeles un bundžas ar depozīta marķējumu «D» — plastmasa, stikls, metāls",
                             color = p.text, fontSize = 13.sp)
                         point.note?.let { Text(it, color = p.muted, fontSize = 13.sp) }
                     }
                     else -> {
                         val main = MAIN_MATERIALS.filterKeys { it in point.materials }.values
-                        if (main.isNotEmpty()) Text("Accepts: " + main.joinToString(), color = p.text, fontSize = 13.sp)
+                        if (main.isNotEmpty()) Text("Pieņem: " + main.joinToString(), color = p.text, fontSize = 13.sp)
                         if (point.extras.isNotEmpty())
-                            Text("Other: " + point.extras.joinToString(), color = p.text, fontSize = 13.sp)
-                        if (point.operator.isNotBlank()) Text("Operator: ${point.operator}", color = p.muted, fontSize = 12.sp)
-                        point.note?.let { Text("Note: $it", color = p.muted, fontSize = 12.sp) }
+                            Text("Cits: " + point.extras.joinToString(), color = p.text, fontSize = 13.sp)
+                        if (point.operator.isNotBlank()) Text("Operators: ${point.operator}", color = p.muted, fontSize = 12.sp)
+                        point.note?.let { Text("Piezīme: $it", color = p.muted, fontSize = 12.sp) }
                     }
                 }
                 if (point.hours.isNotEmpty()) {
-                    Text("Opening hours", color = p.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Darba laiks", color = p.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     point.hours.forEach { (days, hours) -> Text("$days: $hours", color = p.muted, fontSize = 12.sp) }
                 }
                 Button(onClick = { openRoute(context, point) }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Rounded.Navigation, null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Get directions")
+                    Text("Izveidot maršrutu")
                 }
             }
         } else if (points.isNotEmpty()) {
@@ -492,24 +492,24 @@ fun RecyclingMapScreen(p: EcoPalette, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(shape = RoundedCornerShape(16.dp), color = p.panel) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        LegendDot(kindColor(PointKind.Containers), "Containers", p)
-                        LegendDot(kindColor(PointKind.Deposit), "Deposit", p)
-                        LegendDot(kindColor(PointKind.Site), "Sites", p)
+                        LegendDot(kindColor(PointKind.Containers), "Konteineri", p)
+                        LegendDot(kindColor(PointKind.Deposit), "Tara", p)
+                        LegendDot(kindColor(PointKind.Site), "Laukumi", p)
                     }
                 }
                 val location = userLocation
-                // ~4000 расчётов расстояния — только при смене фильтра или геопозиции, а не на каждую перерисовку.
+                // ~4000 attāluma aprēķinu — tikai mainot filtru vai atrašanās vietu, nevis pie katras pārzīmēšanas.
                 val closest = remember(visiblePoints, location) { location?.let { nearest(visiblePoints, it) } }
                 if (closest != null) {
                     Button(onClick = {
                         selected = closest
                         map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(closest.lat, closest.lon), 15.0))
                     }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Nearest point · ${distanceText(closest, location)}")
+                        Text("Tuvākais punkts · ${distanceText(closest, location)}")
                     }
                 } else if (location == null) {
                     Surface(shape = RoundedCornerShape(16.dp), color = p.panel) {
-                        Text("Tap a point or the location icon", modifier = Modifier.padding(12.dp), color = p.text)
+                        Text("Pieskaries punktam vai atrašanās vietas ikonai", modifier = Modifier.padding(12.dp), color = p.text)
                     }
                 }
             }

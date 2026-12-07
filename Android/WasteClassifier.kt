@@ -17,8 +17,8 @@ data class Prediction(
 )
 
 /**
- * Не потокобезопасен: [classify] вызывается только с одного потока (executor камеры),
- * поэтому буферы ввода/вывода выделяются один раз и переиспользуются для каждого кадра.
+ * Nav pavedienu drošs: [classify] tiek izsaukts tikai no viena pavediena (kameras executor),
+ * tāpēc ievades/izvades buferi tiek piešķirti vienreiz un atkārtoti izmantoti katram kadram.
  */
 class WasteClassifier(context: Context) : Closeable {
 
@@ -63,20 +63,20 @@ class WasteClassifier(context: Context) : Closeable {
 
         require(interpreter.getInputTensor(0).shape()
             .contentEquals(intArrayOf(1, INPUT_SIZE, INPUT_SIZE, 3))) {
-            "Unexpected model input shape"
+            "Negaidīta modeļa ievades forma"
         }
 
         require(labels.size == interpreter.getOutputTensor(0).shape().last()) {
-            "Number of labels does not match model output"
+            "Klašu skaits neatbilst modeļa izvadei"
         }
 
         output = Array(1) { FloatArray(labels.size) }
     }
 
     /**
-     * @param rotationDegrees поворот кадра камеры. Масштабирование до 224×224 и поворот делаются
-     * одной операцией: результат тот же, что «повернуть полный кадр, потом сжать», но поворачивается
-     * уже маленькая картинка, а не весь кадр.
+     * @param rotationDegrees kameras kadra pagrieziens. Mērogošana līdz 224×224 un pagriešana tiek veikta
+     * vienā operācijā: rezultāts ir tāds pats kā «pagriezt pilno kadru, tad samazināt», bet tiek pagriezts
+     * jau mazais attēls, nevis viss kadrs.
      */
     fun classify(bitmap: Bitmap, rotationDegrees: Int = 0): Prediction {
         matrix.reset()
@@ -85,7 +85,7 @@ class WasteClassifier(context: Context) : Closeable {
 
         var resized = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
         if (resized.width != INPUT_SIZE || resized.height != INPUT_SIZE) {
-            // Страховка от округления на нестандартных углах.
+            // Drošība pret noapaļošanu nestandarta leņķos.
             val exact = Bitmap.createScaledBitmap(resized, INPUT_SIZE, INPUT_SIZE, true)
             if (exact !== resized && resized !== bitmap) resized.recycle()
             resized = exact

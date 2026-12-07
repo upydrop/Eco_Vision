@@ -42,7 +42,7 @@ val DarkEco = EcoPalette(
     logoHighlight = Color(0xFFA4F0BB)
 )
 
-/** Пользовательские настройки приложения, хранятся в SharedPreferences. */
+/** Lietotāja lietotnes iestatījumi, glabājas SharedPreferences. */
 class EcoPreferences(context: Context) {
     private val prefs = context.getSharedPreferences("ecovision_preferences", Context.MODE_PRIVATE)
     var theme: String
@@ -72,15 +72,15 @@ class EcoPreferences(context: Context) {
     var animations: Boolean
         get() = prefs.getBoolean("animations", true)
         set(value) = prefs.edit().putBoolean("animations", value).apply()
-    /** Пользователь согласился отправлять зафиксированные кадры на проверку. */
+    /** Lietotājs piekrita sūtīt fiksētos kadrus pārbaudei. */
     var shareFrames: Boolean
         get() = prefs.getBoolean("share_frames", false)
         set(value) = prefs.edit().putBoolean("share_frames", value).apply()
-    /** Окно согласия уже показывали (чтобы не спрашивать каждый раз). */
+    /** Piekrišanas logs jau ir rādīts (lai nejautātu katru reizi). */
     var shareConsentAsked: Boolean
         get() = prefs.getBoolean("share_consent_asked", false)
         set(value) = prefs.edit().putBoolean("share_consent_asked", value).apply()
-    /** Случайный id установки — по нему пользователь может удалить свои кадры. */
+    /** Nejaušs instalācijas id — pēc tā lietotājs var izdzēst savus kadrus. */
     val deviceId: String
         get() = prefs.getString("device_id", null) ?: java.util.UUID.randomUUID().toString().also {
             prefs.edit().putString("device_id", it).apply()
