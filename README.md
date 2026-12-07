@@ -17,9 +17,21 @@ https://failiem.lv/u/fxt42gejy45z8tum
 - Light, dark, and system themes.
 - Adjustable animation and prediction-stabilization settings.
 - Developer options for confidence scores and custom confidence thresholds.
-- On-device inference with TensorFlow Lite; camera frames are processed locally and are not saved by the app.
+- On-device inference with TensorFlow Lite: recognition always runs locally on the device.
+- Optional, consent-based sharing of captured frames to help improve the model (see below).
 
 The app requires camera permission. The classifier predicts one of five labels: `glass`, `metal`, `paper`, `plastic`, or `trash`.
+
+## Privacy and user consent
+
+EcoVision collects users' photos **only with their explicit consent**. Whether any photo leaves the device depends entirely on the user's choice.
+
+- The first time the camera screen opens, the app asks whether the user agrees to share captured frames. Nothing is shared until the user taps **Allow**; choosing **No thanks** keeps sharing off.
+- Only frames the user captures manually are sent — never the live camera stream. Each frame is sent together with the model's prediction and, if the user corrects it with "Wrong result?", the correct category.
+- Frames are linked only to a random ID of the app install, not to the user's name or account.
+- The collected frames are used only to check recognition results and to improve the model.
+- Consent can be withdrawn at any time in **Settings → Help improve EcoVision**. In the same section, the user can delete every frame previously sent from their device.
+- If the user does not consent, frames stay in memory only and are never saved or uploaded.
 
 ## Project structure
 
