@@ -36,6 +36,8 @@ EcoVision/
 │   ├── SettingsScreen.kt           # settings, developer mode, about
 │   ├── EcoTheme.kt                 # palettes, theme, preferences
 │   ├── WasteClassifier.kt          # TensorFlow Lite inference
+│   ├── FeedbackUploader.kt         # sends captured frames to the review API (opt-in)
+│   ├── changes.patch               # saved diff of the frame-sharing feature (not needed for building)
 │   └── assets/
 │       ├── waste_classifier.tflite
 │       ├── labels.json
@@ -48,9 +50,15 @@ EcoVision/
     ├── test.py                     # single-image TFLite check
     ├── requirements.txt
     ├── waste_classifier.tflite
-    ├── outputs/                    # trained models, labels, metrics
+    ├── outputs/                    # exported model, labels, confusion matrices
+    │   ├── waste_classifier.tflite
+    │   ├── labels.json
+    │   ├── confusion_matrix_baseline.png
+    │   └── confusion_matrix_selected.png
     └── data/                       # datasets, created locally (not in the repo)
 ```
+
+Training scripts also write Keras models (`waste_classifier.keras`, `*_v2.keras`) and metrics JSON files to `outputs/`, but these are not committed to the repository.
 
 The `Android/` directory contains the app's source/module files. Create or open an Android Studio project and place these files in the corresponding app module locations as described below.
 
@@ -141,6 +149,19 @@ V2 creates:
 
 **Important:** v2 writes separate `*_v2` files. It does not automatically replace `waste_classifier.tflite` or `labels.json` used by the Android app. Review `finetune_v2_metrics.json` first. To deploy the v2 model, copy `waste_classifier_v2.tflite` into the Android assets folder under the exact name `waste_classifier.tflite`, and copy `labels_v2.json` as `labels.json`.
 
+### Test results
+
+The current model (`PythonModel/waste_classifier.tflite`) was evaluated on a held-out set of 100 test images (20 per class):
+
+| Metric | Value |
+|---|---:|
+| Accuracy | 93.00% |
+| Macro precision | 93.00% |
+| Macro recall | 93.00% |
+| Macro F1-score | 93.00% |
+
+The full report with the confusion matrix, per-class metrics and formulas is in [`test_report.md`](test_report.md).
+
 ---
 
 ## Installation and running
@@ -156,7 +177,7 @@ cd EcoVision
 
 #### Requirements
 
-- Android Studio with Android SDK and a compatible Android Gradle Plugin/Kotlin toolchain.
+- A recent Android Studio with **Android SDK 37** installed — the module uses `compileSdk = 37` and `targetSdk = 37` — and an Android Gradle Plugin/Kotlin toolchain that supports SDK 37.
 - Android device or emulator with **API 26 (Android 8.0) or newer**.
 - A camera (or a device with a virtual camera in the emulator).
 
@@ -192,7 +213,7 @@ implementation("org.maplibre.gl:android-sdk:11.8.0")
 implementation("androidx.compose.material:material-icons-extended")
 ```
 
-7. Make sure the app module has `buildFeatures { compose = true }`, Java/Kotlin target 11, and `minSdk = 26`. The repository's `Android/build.gradle.kts` can be used as a reference for the module configuration; it uses a Gradle version catalog for some standard AndroidX/Compose dependencies.
+7. Make sure the app module has `buildFeatures { compose = true }`, Java/Kotlin target 11, `minSdk = 26`, and `compileSdk`/`targetSdk = 37`. The repository's `Android/build.gradle.kts` can be used as a reference for the module configuration; it uses a Gradle version catalog for some standard AndroidX/Compose dependencies.
 8. Sync Gradle. Connect an Android device with USB debugging enabled or start an emulator, then click **Run**.
 
 When the app starts, grant camera permission. The app performs classification locally using the TensorFlow Lite model in `app/src/main/assets/`.
@@ -256,6 +277,16 @@ Run v2 fine-tuning (requires `outputs/waste_classifier.keras` and the new images
 
 ```bash
 python finetune_v2.py
+```
+
+#### Check the model on a single image
+
+`test.py` runs `outputs/waste_classifier.tflite` on one photo with the same preprocessing as the Android app (RGB, resized to `224 × 224`, Float32) and prints the score for every class and the final prediction.
+
+The test image is not included in the repository. Put any photo named `plastic_test.jpg` in the `PythonModel/` folder (or change `IMAGE_PATH` at the top of the script), then run from `PythonModel/`:
+
+```bash
+python test.py
 ```
 
 Training outputs are written to `PythonModel/outputs/`. Keep the original data split and model artifacts backed up before running training scripts.
